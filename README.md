@@ -84,3 +84,7 @@ node scripts/capture.mjs video                # walkthrough.mp4 only
 ---
 
 Demo: mock data, no real funds.
+
+## Deploy
+
+The live demo is a static build served by Cloudflare. `pnpm build` then `npx wrangler deploy` publishes it; `wrangler.jsonc` holds the custom domain.
