@@ -19,7 +19,7 @@ const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch();
 
 async function open(viewport, extra = {}) {
-  const context = await browser.newContext({ viewport, ...extra });
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 2, ...extra });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -185,7 +185,7 @@ const CURSOR_SCRIPT = `
 
 async function video() {
   const viewport = { width: 1600, height: 1000 };
-  const context = await browser.newContext({ viewport });
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
   await context.addInitScript(CURSOR_SCRIPT);
   const page = await context.newPage();
   const errors = [];
@@ -226,7 +226,7 @@ async function video() {
   }
 
   await page.goto(url);
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: viewport.width, maxHeight: viewport.height });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: viewport.width * 2, maxHeight: viewport.height * 2 });
   const t0 = Date.now();
   await page.mouse.move(mouse.x, mouse.y);
 
@@ -315,8 +315,8 @@ async function video() {
   const out = join(outDir, 'walkthrough.mp4');
   execFileSync(FFMPEG, [
     '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list,
-    '-vf', 'fps=30,scale=1600:1000:flags=lanczos:out_range=tv,format=yuv420p',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-movflags', '+faststart', out,
+    '-vf', 'fps=30,scale=1920:1200:flags=lanczos:out_range=tv,format=yuv420p',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-movflags', '+faststart', out,
   ]);
   rmSync(framesDir, { recursive: true, force: true });
   console.log(`saved ${out} (${frames.length} frames, ~${seconds.toFixed(1)} s recorded)`);
