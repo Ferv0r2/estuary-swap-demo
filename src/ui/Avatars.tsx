@@ -18,7 +18,14 @@ export function AssetIcon({ asset, size = 24 }: { asset: AssetId; size?: number 
   );
 }
 
+// Provider marks are AI-generated for the fictional providers; the monogram stays as a fallback.
+const PROVIDER_LOGO = import.meta.glob<string>('../assets/providers/*.jpg', { eager: true, import: 'default' });
+
 export function ProviderAvatar({ provider, size = 32 }: { provider: ProviderId; size?: number }) {
+  const logo = PROVIDER_LOGO[`../assets/providers/${provider}.jpg`];
+  if (logo) {
+    return <img className="provider-avatar" src={logo} width={size} height={size} alt="" aria-hidden="true" />;
+  }
   const { hue, monogram } = PROVIDER_BY_ID[provider].info;
   return (
     <span
