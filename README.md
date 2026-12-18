@@ -2,7 +2,7 @@
 
 A self-contained React and TypeScript demo of a crypto swap screen that asks nine swap providers for quotes at once, ranks them by what you actually receive, and refuses to send anything a provider got wrong.
 
-Estuary and all nine provider names are fictional. Coin logos come from CoinMarketCap and are bundled locally. Prices, balances and APIs are local mocks with simulated latency. Nothing here talks to a real exchange, price feed or chain.
+Estuary and all nine provider names are fictional; their logo marks are AI-generated for this demo. Coin logos come from CoinMarketCap and are bundled locally. Prices, balances and APIs are local mocks with simulated latency. Nothing here talks to a real exchange, price feed or chain.
 
 ![Quotes ranked by net received](docs/shots/01-quotes.png)
 
