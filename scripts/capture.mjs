@@ -1,6 +1,7 @@
 // Screenshots and a walkthrough video of the built app.
 // Usage: pnpm build && node scripts/capture.mjs [shots|video|all]
 import { chromium } from '@playwright/test';
+import { caption, titleCard } from './overlay.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -226,16 +227,27 @@ async function video() {
   }
 
   await page.goto(url);
+  const cap = (html) => caption(page, html);
+  const hideCard = await titleCard(page, {
+    kicker: 'Demo walkthrough',
+    title: 'One swap screen, nine providers',
+    sub: 'Quotes from nine providers in one shape, ranked by what the user actually receives, with the failure cases handled.',
+    note: 'Fictional providers and mock data',
+  });
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: viewport.width * 2, maxHeight: viewport.height * 2 });
   const t0 = Date.now();
   await page.mouse.move(mouse.x, mouse.y);
 
   // Quotes stream in; one provider times out.
-  await pause(5400);
+  await pause(2200);
+  await hideCard();
+  await cap('Quotes stream in from <b>9 providers</b>. One times out and is marked unavailable; the rest stay usable.');
+  await pause(3200);
   await moveTo(page.getByTestId('quote-tessel'), { dx: 200 });
   await pause(500);
 
   // Arm a gas spike for the next confirm.
+  await cap('Demo controls: make the network fee <b>spike</b> right before the next confirm.');
   await click(page.getByTestId('open-controls'));
   await pause(500);
   await click(page.getByTestId('arm-fee'));
@@ -246,17 +258,21 @@ async function video() {
   // Best rate: Lanternfish. Confirm re-reads and shows the fee change.
   await click(page.getByTestId('quote-lanternfish'), { dx: 200 });
   await pause(500);
+  await cap('Pick the best rate and review it.');
   await click(page.getByTestId('review'));
   await page.getByTestId('changes').waitFor();
+  await cap('Confirm re-reads balance, allowance and fee. The change is shown <b>old vs new</b> before anything is signed.');
   await pause(2100);
   await click(page.getByTestId('accept-changes'));
   await pause(800);
   await click(page.getByTestId('confirm'));
   await page.getByTestId('blocked').waitFor();
+  await cap('The provider sent a deposit address on the <b>wrong network</b>. The trade is blocked before sending; nothing moves.');
   await pause(2700);
 
   // Pick another provider. Pellucid is a router, so Approve comes first.
   const alt = page.locator('[data-testid^="alt-"]').first();
+  await cap('Switch to another provider. It is an on-chain router, so a token <b>approval</b> step is added first.');
   await click(alt);
   await page.getByTestId('approve').or(page.getByTestId('confirm')).waitFor();
   await pause(1000);
@@ -267,12 +283,14 @@ async function video() {
   }
   await click(page.getByTestId('confirm'));
   await page.getByTestId('tracker').waitFor();
+  await cap('The swap is tracked step by step until it completes.');
   await page.getByText('Swap complete').waitFor({ timeout: 20_000 });
   await pause(1300);
   await click(page.getByRole('button', { name: 'Done' }));
   await pause(600);
 
   // Stale guard: slow one provider, then change the amount while it is in flight.
+  await cap('Slow one provider down, then change the amount while its quote is still in flight.');
   await click(page.getByTestId('open-controls'));
   await pause(500);
   await page.getByTestId('slow-provider').selectOption('orrery');
@@ -287,15 +305,18 @@ async function video() {
   await pause(700);
   await smoothScroll(1100);
   await page.waitForFunction(() => document.querySelector('[data-testid="log"]')?.textContent?.includes('Dropped stale'), null, { timeout: 15_000 });
+  await cap('Its late answer belongs to the old amount, so it is <b>dropped</b>, never shown as a price.');
   await moveTo(page.locator('.log-warn').first());
   await pause(2200);
 
   // Adapter inspector: raw shapes next to the one normalized Quote.
+  await cap('Adapter inspector: each provider’s <b>raw response</b> next to the one Quote shape the UI uses.');
   await click(page.getByRole('tab', { name: /Halcyon/ }));
   await pause(1300);
   await click(page.getByRole('tab', { name: /Mosswell/ }));
   await pause(1300);
   await smoothScroll(0);
+  await cap(null);
   await pause(500);
 
   await cdp.send('Page.stopScreencast');
