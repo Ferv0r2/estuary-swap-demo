@@ -22,6 +22,8 @@ export const ROUTERS = {
   pellucid: '0x9e11c1d0aa52b7c3e4f5061728394a5b6c7d8e9f',
 } as const;
 
+export const SLOW_EXTRA_MS = 4_000;
+
 const counters = new Map<string, number>();
 function nextSeq(key: string): number {
   const n = counters.get(key) ?? 0;
@@ -40,7 +42,7 @@ async function respond<T>(id: ProviderId, kind: 'quote' | 'trade', signal: Abort
     }
   }
   // A slowed provider also ignores cancellation, like a response already on the wire.
-  await wait(latencyFor(id, seq) + (slow ? 6_000 : 0), slow ? undefined : signal);
+  await wait(latencyFor(id, seq) + (slow ? SLOW_EXTRA_MS : 0), slow ? undefined : signal);
   return build(seq);
 }
 

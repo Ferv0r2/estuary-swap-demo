@@ -69,10 +69,8 @@ export interface Trade {
   limits: { min: bigint; max: bigint };
 }
 
-export type ProviderNetworkName = string;
-
 /** Maps the network names providers use onto our chains. Unknown names stay unknown. */
-export function chainFromNetworkName(name: ProviderNetworkName): Chain | null {
+export function chainFromNetworkName(name: string): Chain | null {
   const key = name.trim().toLowerCase();
   const table: Record<string, Chain> = {
     btc: 'bitcoin',

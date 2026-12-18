@@ -26,7 +26,10 @@ class TimeoutError extends Error {}
  * as stale and dropped, so an older quote can never replace a newer one.
  */
 export class QuoteSession {
+  /** Number of the latest round issued. */
   private round = 0;
+  /** The round whose results may still be applied; null after cancel(). */
+  private live: number | null = null;
   private controller: AbortController | null = null;
   private pending = new Set<ProviderId>();
 
@@ -37,27 +40,27 @@ export class QuoteSession {
     private readonly now: () => number = Date.now,
   ) {}
 
-  get currentRound(): number {
-    return this.round;
-  }
-
   request(req: QuoteRequest): number {
     const aborted = [...this.pending];
     this.controller?.abort();
     const controller = new AbortController();
     this.controller = controller;
     const round = ++this.round;
+    this.live = round;
     this.pending = new Set(this.providers.map((p) => p.info.id));
     this.emit({ type: 'round', round, request: req, aborted });
     for (const provider of this.providers) void this.run(provider, req, round, controller.signal);
     return round;
   }
 
-  cancel(): void {
+  /** Aborts the current round without starting a new one. Returns the providers that were still pending. */
+  cancel(): ProviderId[] {
+    const aborted = [...this.pending];
     this.controller?.abort();
     this.controller = null;
     this.pending.clear();
-    this.round++;
+    this.live = null;
+    return aborted;
   }
 
   private async run(provider: Provider, req: QuoteRequest, round: number, signal: AbortSignal): Promise<void> {
@@ -82,7 +85,7 @@ export class QuoteSession {
         result = { status: inRange ? 'ok' : 'out-of-range', quote, raw, latencyMs };
       }
     } catch (error) {
-      if (round !== this.round) return; // aborted with its round; nothing to report
+      if (round !== this.live) return; // aborted with its round; nothing to report
       result =
         error instanceof TimeoutError
           ? { status: 'timeout', afterMs: this.timeoutMs }
@@ -92,7 +95,7 @@ export class QuoteSession {
       signal.removeEventListener('abort', abort);
     }
 
-    if (round !== this.round) {
+    if (round !== this.live) {
       this.emit({ type: 'stale', round, current: this.round, provider: id, latencyMs: this.now() - startedAt });
       return;
     }

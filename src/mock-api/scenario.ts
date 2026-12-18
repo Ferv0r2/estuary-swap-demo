@@ -5,7 +5,7 @@ export type ForcedViolation = 'wrong-network' | 'missing-memo' | 'amount-out-of-
 
 /** Dev controls. Everything that makes the mock world misbehave on purpose lives here. */
 export interface Scenario {
-  /** Adds 6 s of latency to one provider and makes it ignore cancellation. */
+  /** Adds 4 s of latency to one provider and makes it ignore cancellation. */
   slowProvider: ProviderId | null;
   quillonTimeouts: 'auto' | 'always' | 'never';
   lanternfishViolation: 'auto' | 'none' | ForcedViolation;

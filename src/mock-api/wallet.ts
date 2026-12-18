@@ -62,16 +62,20 @@ export class MockWallet {
 
   /** What the form shows right now, from the last known state. */
   snapshot(quote: Quote): WalletSnapshot {
+    return this.snapshotFor(quote.from, quote.settlement);
+  }
+
+  /** Same, before a quote exists: assumes a plain deposit transfer. */
+  snapshotFor(from: AssetId, settlement: Quote['settlement'] = { kind: 'deposit' }): WalletSnapshot {
     const { balances, allowances, gasPriceGwei } = this.state.get();
-    const asset = ASSETS[quote.from];
-    const routerToken = quote.settlement.kind === 'router' && asset.standard === 'erc20';
-    const spender = quote.settlement.kind === 'router' ? quote.settlement.spender : '';
+    const asset = ASSETS[from];
+    const routerToken = settlement.kind === 'router' && asset.standard === 'erc20';
     return {
       balance: balances[asset.id],
       feeBalance: balances[asset.feeAsset],
-      allowance: routerToken ? (allowances[allowanceKey(spender, asset.id)] ?? 0n) : null,
-      swapFee: this.fee(quote.from, quote.settlement.kind === 'router' ? 'routerSwap' : 'transfer', gasPriceGwei),
-      approveFee: routerToken ? this.fee(quote.from, 'approve', gasPriceGwei) : null,
+      allowance: routerToken ? (allowances[allowanceKey(settlement.spender, asset.id)] ?? 0n) : null,
+      swapFee: this.fee(from, settlement.kind === 'router' ? 'routerSwap' : 'transfer', gasPriceGwei),
+      approveFee: routerToken ? this.fee(from, 'approve', gasPriceGwei) : null,
     };
   }
 

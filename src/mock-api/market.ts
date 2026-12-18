@@ -15,7 +15,7 @@ export const PROFILES: Record<ProviderId, ProviderProfile> = {
   orrery: { spreadBps: 20, latencyMs: 1500, minUsd: 20, maxUsd: 250_000 },
   bramble: { spreadBps: 55, latencyMs: 950, minUsd: 30, maxUsd: 80_000 },
   quillon: { spreadBps: 25, latencyMs: 1300, minUsd: 20, maxUsd: 50_000 },
-  lanternfish: { spreadBps: 5, latencyMs: 800, minUsd: 40, maxUsd: 60_000 },
+  lanternfish: { spreadBps: 12, latencyMs: 800, minUsd: 40, maxUsd: 60_000 },
   tessel: { spreadBps: 25, latencyMs: 450, minUsd: 10, maxUsd: 500_000 },
   mosswell: { spreadBps: 35, latencyMs: 1850, minUsd: 50, maxUsd: 120_000 },
   pellucid: { spreadBps: 30, latencyMs: 1050, minUsd: 10, maxUsd: 500_000 },
